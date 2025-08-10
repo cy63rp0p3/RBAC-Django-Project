@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- ADMIN PANEL TEMPLATE - RBAC User Management System -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="fas fa-users-cog me-2"></i>Admin Panel - RBAC User Management</h2>
+  <span class="badge bg-primary fs-6">User Management System</span>
+</div>
+
+<!-- Debug Info (remove in production) -->
+{% if debug %}
+<div class="alert alert-info">
+  <strong>Debug Info:</strong> This is the Admin Panel template. Page Title: {{ page_title|default:"Admin Panel" }}
+</div>
+{% endif %}
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+  <div class="col-md-3 mb-3">
+    <div class="card bg-primary text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="mb-0">{{ stats.total_users }}</h4>
+            <small>Total Users</small>
+          </div>
+          <i class="fas fa-users fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card bg-success text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="mb-0">{{ stats.total_content }}</h4>
+            <small>Total Content</small>
+          </div>
+          <i class="fas fa-file-alt fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card bg-info text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="mb-0">{{ stats.public_content }}</h4>
+            <small>Public Content</small>
+          </div>
+          <i class="fas fa-globe fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card bg-warning text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4 class="mb-0">{{ stats.recent_content }}</h4>
+            <small>Recent Content</small>
+          </div>
+          <i class="fas fa-clock fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create New User Section -->
+<div class="card shadow mb-4">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Create New User</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="username" class="form-label">
+            <i class="fas fa-user me-2"></i>Username
+          </label>
+          <input type="text" class="form-control" id="username" name="username" 
+                 placeholder="Enter username..." required>
+          <div class="form-text">Minimum 3 characters</div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label for="email" class="form-label">
+            <i class="fas fa-envelope me-2"></i>Email
+          </label>
+          <input type="email" class="form-control" id="email" name="email" 
+                 placeholder="Enter email..." required>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label for="password" class="form-label">
+            <i class="fas fa-key me-2"></i>Password
+          </label>
+          <input type="password" class="form-control" id="password" name="password" 
+                 placeholder="Enter password..." required>
+          <div class="form-text">Minimum 6 characters</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12 mb-3">
+          <label class="form-label">
+            <i class="fas fa-user-tag me-2"></i>Assign Roles
+          </label>
+          <div class="row">
+            {% for group in groups %}
+              <div class="col-md-3 mb-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="user_groups" 
+                         value="{{ group.name }}" id="group_{{ group.name }}">
+                  <label class="form-check-label" for="group_{{ group.name }}">
+                    <span class="badge bg-primary">{{ group.name }}</span>
+                  </label>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <button type="submit" name="create_user" class="btn btn-success">
+        <i class="fas fa-user-plus me-2"></i>Create User
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- User Management Table -->
+<div class="card shadow">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Manage Users and Roles</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th><i class="fas fa-user me-2"></i>Username</th>
+            <th><i class="fas fa-envelope me-2"></i>Email</th>
+            <th><i class="fas fa-user-tag me-2"></i>Current Roles</th>
+            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-user-circle fa-2x text-primary me-2"></i>
+                  <div>
+                    <strong>{{ user.username }}</strong>
+                    {% if user.is_superuser %}
+                      <span class="badge bg-danger ms-1">Superuser</span>
+                    {% endif %}
+                    {% if user.is_staff %}
+                      <span class="badge bg-warning ms-1">Staff</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <i class="fas fa-envelope me-1 text-muted"></i>
+                {{ user.email }}
+              </td>
+              <td>
+                {% for group in user.groups.all %}
+                  <span class="badge bg-primary me-1">
+                    <i class="fas fa-user-tag me-1"></i>{{ group.name }}
+                  </span>
+                {% empty %}
+                  <span class="badge bg-secondary">
+                    <i class="fas fa-user-slash me-1"></i>No roles
+                  </span>
+                {% endfor %}
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <!-- Role Management -->
+                  <form method="post" class="d-flex gap-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                    <select name="group" class="form-select form-select-sm" style="width: auto;">
+                      {% for group in groups %}
+                        <option value="{{ group.name }}">{{ group.name }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" name="manage_roles" value="add" class="btn btn-success btn-sm">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="submit" name="manage_roles" value="remove" class="btn btn-danger btn-sm">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </form>
+                  
+                  <!-- Delete User (only for non-superuser, non-current-user) -->
+                  {% if not user.is_superuser and user != request.user %}
+                    <form method="post" class="d-inline" 
+                          onsubmit="return confirm('Are you sure you want to delete user {{ user.username }}? This action cannot be undone.')">
+                      {% csrf_token %}
+                      <input type="hidden" name="user_id" value="{{ user.id }}">
+                      <button type="submit" name="delete_user" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Information Cards -->
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-info text-white">
+        <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Role Information</h6>
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">
+            <span class="badge bg-primary me-2">Admin</span>
+            <small class="text-muted">Full access to all features and user management</small>
+          </li>
+          <li class="mb-2">
+            <span class="badge bg-warning me-2">Editor</span>
+            <small class="text-muted">Can create and edit content, but cannot delete or manage users</small>
+          </li>
+          <li class="mb-2">
+            <span class="badge bg-success me-2">Viewer</span>
+            <small class="text-muted">Can only view public content</small>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h6 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Security Notes</h6>
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Role-based access control is enforced</small>
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Users can only access features based on their roles</small>
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Content visibility is controlled by public/private settings</small>
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>All actions are logged and validated</small>
+          </li>
+          <li class="mb-2">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small>Superuser accounts cannot be deleted</small>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.form-check-input:checked + .form-check-label .badge {
+  background-color: #198754 !important;
+  color: white !important;
+}
+</style>
+
+<script>
+// Enhance form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+  const username = document.getElementById('username').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  
+  if (username.length < 3) {
+    alert('Username must be at least 3 characters long.');
+    e.preventDefault();
+    return false;
+  }
+  
+  if (!email.includes('@')) {
+    alert('Please enter a valid email address.');
+    e.preventDefault();
+    return false;
+  }
+  
+  if (password.length < 6) {
+    alert('Password must be at least 6 characters long.');
+    e.preventDefault();
+    return false;
+  }
+  
+  const selectedGroups = document.querySelectorAll('input[name="user_groups"]:checked');
+  if (selectedGroups.length === 0) {
+    alert('Please select at least one role for the user.');
+    e.preventDefault();
+    return false;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+Project Report: Role-Based Access Control (RBAC) in a Web Application
+
+Security Model Used:
+We implemented a comprehensive Role-Based Access Control (RBAC) system using Django's built-in authentication system with groups representing roles. The system enforces access control at multiple levels: view, form, and database levels.
+
+User Roles and Permissions:
+- Admin: Full access to all features including user management, content creation/editing/deletion, admin panel access, and system configuration.
+- Editor: Can create and edit their own content, view all content (public and private), but cannot delete content or manage users.
+- Viewer: Can only view public content, cannot create/edit/delete content or access admin features.
+
+How Access Control Was Enforced:
+
+1. **Authentication Layer:**
+   - Django's @login_required decorator ensures users are logged in for all protected views
+   - Custom logout view handles GET requests properly
+   - Session-based authentication with secure password storage
+
+2. **View-Level Security:**
+   - Role-based permission checks using user.groups.filter(name='Role').exists()
+   - Content ownership validation for editing (author or admin only)
+   - Admin-only access for user management and content deletion
+   - Comprehensive error handling with user-friendly messages
+
+3. **Model-Level Security:**
+   - Content model with can_edit() and can_delete() methods
+   - Field-level validation with minimum length requirements
+   - Automatic timestamp tracking (created_at, updated_at)
+   - Public/private content visibility controls
+
+4. **Template-Level Security:**
+   - Conditional rendering based on user roles
+   - Dynamic navigation based on permissions
+   - Role badges and user status indicators
+
+5. **Data Validation:**
+   - Form validation with minimum character requirements
+   - CSRF protection on all forms
+   - Input sanitization and error handling
+   - Database constraints and validations
+
+Live Data Features:
+- Real-time search functionality across content, titles, and authors
+- Pagination for large content collections
+- Dynamic statistics in admin panel
+- Content word count and recency indicators
+- User activity tracking and role management
+- Demo data management command for testing
+
+Technical Implementation:
+- Django 5.2.5 with SQLite database
+- Bootstrap 5 for responsive UI
+- Font Awesome icons for enhanced UX
+- Custom management commands for data setup
+- Comprehensive admin interface
+- Error handling and user feedback
+- Security best practices throughout
+
+The application now operates with live data, proper validation, and a robust RBAC system that demonstrates real-world security implementation patterns.
